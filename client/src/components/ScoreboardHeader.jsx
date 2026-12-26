@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Check, Share2 } from 'lucide-react';
 
 export function ballChipClass(ball) {
   const label = typeof ball === 'string' ? ball : ball?.label;
@@ -12,6 +13,7 @@ export function ballChipClass(ball) {
 
 export default function ScoreboardHeader({ scorecard }) {
   const [flash, setFlash] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState('');
 
   useEffect(() => {
     if (!scorecard) return;
@@ -19,6 +21,12 @@ export default function ScoreboardHeader({ scorecard }) {
     const t = setTimeout(() => setFlash(false), 450);
     return () => clearTimeout(t);
   }, [scorecard?.lastSeq]);
+
+  useEffect(() => {
+    if (!shareFeedback) return undefined;
+    const timer = setTimeout(() => setShareFeedback(''), 2500);
+    return () => clearTimeout(timer);
+  }, [shareFeedback]);
 
   if (!scorecard) {
     return (
@@ -49,6 +57,46 @@ export default function ScoreboardHeader({ scorecard }) {
         ? 'break'
         : '';
 
+  async function handleShare() {
+    const shareText = [
+      scorecard.title,
+      `${scorecard.battingTeam} ${scorecard.runs}/${scorecard.wickets} (${scorecard.overs}/${scorecard.maxOvers} ov)`,
+      `Status: ${statusLabel}`,
+      scorecard.target ? `Target: ${scorecard.target}` : '',
+      scorecard.resultText || '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({
+          title: scorecard.title,
+          text: shareText,
+          url: window.location.href,
+        });
+        setShareFeedback('Shared');
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${shareText}\n${window.location.href}`);
+        setShareFeedback('Copied');
+      } else {
+        setShareFeedback('Sharing unavailable');
+      }
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(`${shareText}\n${window.location.href}`);
+          setShareFeedback('Copied');
+        } catch {
+          setShareFeedback('Could not share');
+        }
+      } else {
+        setShareFeedback('Could not share');
+      }
+    }
+  }
+
   return (
     <section className="scoreboard" aria-label="Live Match Scoreboard">
       <div className="sb-top">
@@ -58,7 +106,7 @@ export default function ScoreboardHeader({ scorecard }) {
             {scorecard.venue} · {scorecard.maxOvers}-Over T20 · Round #{scorecard.round}
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="sb-actions">
           {lastBall && (lastBall.label === '6' || lastBall.label === '4' || lastBall.label === 'W') && (
             <span className="sb-flash-event" aria-live="polite">
               {lastBall.label === 'W'
@@ -69,6 +117,22 @@ export default function ScoreboardHeader({ scorecard }) {
             </span>
           )}
           <span className={`sb-status-badge ${statusClass}`}>{statusLabel}</span>
+          <button type="button" className="sb-share-btn" onClick={handleShare}>
+            {shareFeedback === 'Copied' || shareFeedback === 'Shared' ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Share2 size={14} aria-hidden="true" />
+            )}
+            {shareFeedback === 'Copied' || shareFeedback === 'Shared' ? shareFeedback : 'Share'}
+          </button>
+          {shareFeedback && shareFeedback !== 'Copied' && shareFeedback !== 'Shared' && (
+            <span
+              className="sb-share-feedback error"
+              role="status"
+            >
+              {shareFeedback === 'Copied' || shareFeedback === 'Shared' ? '' : shareFeedback}
+            </span>
+          )}
         </div>
       </div>
 

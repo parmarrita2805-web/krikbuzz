@@ -14,7 +14,7 @@ const config = {
 
   // Ball simulator tuning
   simEnabled: process.env.SIM_ENABLED !== 'false',
-  simIntervalMs: Number(process.env.SIM_INTERVAL_MS || 2500), // <= 3s required by spec
+  simIntervalMs: Number(process.env.SIM_INTERVAL_MS || 5000), // 5s maximum delivery interval
   simOversPerInnings: Number(process.env.SIM_OVERS_PER_INNINGS || 6), // Compact exciting chase loop
   simBreakMs: Number(process.env.SIM_BREAK_MS || 8000),
 
