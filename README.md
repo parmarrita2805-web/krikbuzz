@@ -23,6 +23,7 @@ Mobile-first live cricket match centre with sub-second WebSocket fan-out, gap-fr
 - **PWA Offline Scorecard**: `manifest.webmanifest`, `sw.js` network-first scorecard cache + `localStorage` fallback.
 - **Wicket Push Notifications**: Opt-in browser/Service Worker notification alerts on wickets.
 - **Voice "Ask the Match"**: Built-in Web Speech API microphone button inside the AI panel.
+- **Live Score Sharing**: Share the current match score, innings, overs, status, and page link using the device's native share sheet or copy-to-clipboard fallback.
 
 ---
 
